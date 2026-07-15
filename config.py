@@ -5,8 +5,8 @@ load_dotenv() #loads .env file into python's environment
 
 API_KEY = os.getenv("VISUAL_CROSSING_API_KEY") #taking the value form the env
 REDIS_URL = os.getenv("REDIS_HOST")
-CACHE_TTL_TIME = os.getenv("CACHE_TTL_SECONDS")
-PORT = os.getenv("PORT")
+CACHE_TTL_TIME = int(os.getenv("CACHE_TTL_SECONDS"))
+PORT = int(os.getenv("PORT"))
 
 if not API_KEY:
     raise ValueError("visual_crossing_api_key is missing, check env")
