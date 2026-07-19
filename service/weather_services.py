@@ -17,5 +17,3 @@ async def fetch_weather_from_api (city:str) -> dict:
         "condition" : condition,
         "source" : "visual_Crossing"
     }
-
-#wiring into the flow dekhi baki
