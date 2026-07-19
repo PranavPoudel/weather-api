@@ -26,6 +26,10 @@
 * **Automatic Validation:** If a parameter is required (no default value), FastAPI automatically rejects requests missing it with a 422 error.
 * **Response Models:** Returning a Pydantic model instance ensures the data matches the expected shape, handles JSON serialization automatically, and populates the auto-generated API documentation.
 
-## Next Steps: Third-Party API Integration
-* Integrate the Visual Crossing third-party API using `httpx`.
-* Build the `weather_service.py` module to handle external HTTP requests asynchronously.
+## Third-Party API Integration
+* Integrated the Visual Crossing third-party API using `httpx`.
+* Built the `weather_service.py` module to handle external HTTP requests asynchronously.
+* used `.get()` instead of direct dictionary access (`[]`) to prevent crashes if the 3rd party API changes is response structure
+
+## Redis Setup and Connection
+
