@@ -18,8 +18,8 @@ async def get_cached_weather(city: str) -> dict |None:
     key = f"weather:{city.lower()}"
     fetched_string = await redis_client.get(key)
     if fetched_string:
-        weather = json.loads(fetched_string)
-    return weather
+        return json.loads(fetched_string)
+    return None
 
 async def set_cached_weather(city: str, data :dict):
     key =f"weather:{city.lower()}"
