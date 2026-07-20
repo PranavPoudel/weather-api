@@ -5,5 +5,3 @@ class WeatherResponse(BaseModel):
     temperature : float
     condition : str
     source :str
-
-
