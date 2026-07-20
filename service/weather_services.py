@@ -2,13 +2,16 @@ import httpx
 from fastapi import HTTPException, status
 from config import settings
 from service.cache_service import get_cached_weather, set_cached_weather
-
+import logging
+logger = logging.getLogger(__name__)
 
 async def fetch_weather_from_api (city:str) -> dict:
         #checking cache
         cached_weather =await get_cached_weather(city) 
         if cached_weather:
+            logger.info("cache hit for city: {}",city)
             return cached_weather
+        logger.info("cache miss for city : {}",city)
         url = f"https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/{city}"
         try:
             async with httpx.AsyncClient() as client:
@@ -20,17 +23,22 @@ async def fetch_weather_from_api (city:str) -> dict:
 
         except httpx.HTTPStatusError as e:
             if e.response.status_code == 401:
+                logger.error("Wrong api key")
                 raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Wrong API Key")
             elif e.response.status_code == 404:
+                logger.error("no city:{} with such name found",city)
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="City not found")
             else:
+                logger.error("Bad-gateway 502: Network error")
                 raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Network Error")
         
         except httpx.RequestError as e:
+            logger.error("Can't connect to service")
             raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="External network issues")
         
         except Exception as e:
-                raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="unexpected error occurred")
+            logger.error("Fatal error occured")
+            raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="unexpected error occurred")
         
 
         current = data.get("currentConditions", {})
@@ -43,5 +51,7 @@ async def fetch_weather_from_api (city:str) -> dict:
     }
     
         await set_cached_weather(city, weather_data)
+        logger.info("cache set for city {}",city)
+
         return weather_data
 

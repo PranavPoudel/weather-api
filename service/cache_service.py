@@ -1,6 +1,9 @@
 from config import settings
 from redis.asyncio import Redis
 import json
+
+
+
 redis_client = Redis.from_url(
     settings.redis_host,
     decode_responses = True #returns strings instead of raw bytes
@@ -25,6 +28,5 @@ async def set_cached_weather(city: str, data :dict):
     key =f"weather:{city.lower()}"
     value = json.dumps(data)
     await redis_client.set(key, value, ex = settings.cache_ttl_seconds)
-
 
     
